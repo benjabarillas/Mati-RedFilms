@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mati Redfilms — Filmmaker & Editor (Print)</title>
+<style>
+  /* PRINT OVERRIDES */
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { background: #0a0907 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { cursor: auto !important; overflow: visible !important; }
+    .cursor, .grain, .scan, .twk-panel, nav.top { display: none !important; }
+
+    /* One section per page */
+    section, footer { break-inside: avoid; page-break-inside: avoid; }
+    .hero { break-after: page; page-break-after: always; min-height: 100vh !important; padding: 60px 40px !important; }
+    .ticker { display: none !important; }
+    .portfolio { break-after: page; page-break-after: always; padding: 60px 40px !important; }
+    .services { break-after: page; page-break-after: always; padding: 60px 40px !important; }
+    .about { break-after: page; page-break-after: always; padding: 60px 40px !important; }
+    .clients { break-after: page; page-break-after: always; padding: 60px 40px !important; }
+    .contact { padding: 60px 40px !important; break-after: avoid; }
+
+    /* Prevent overflow cutting */
+    .hero h1 .line { overflow: visible !important; }
+    .hero h1 .line span { transform: none !important; animation: none !important; }
+
+    /* Make sure placeholders show their background */
+    .hero-ph, .ph, .ph-a, .ph-b, .ph-c, .ph-d, .ph-e, .ph-f, .ph-g { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+    /* Hide reveal states - force visible */
+    .reveal { opacity: 1 !important; transform: none !important; }
+
+    /* Smaller type for print density */
+    .hero h1 { font-size: 120px !important; }
+    .sec-header h2 { font-size: 72px !important; }
+    .contact h2 { font-size: 100px !important; }
+
+    footer { break-before: avoid; }
+  }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@1,72,400;1,72,500&display=swap" rel="stylesheet" />
+
+<script type="application/json" id="app-config">
+{}
+</script>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#ff4820",
+  "bg": "#0a0907",
+  "fg": "#f2ece0",
+  "grainIntensity": 0.35,
+  "showTimecodes": true,
+  "cursorMode": "play",
+  "heroHeadline": "CAPTURA EL CAOS.",
+  "heroSub": "EDITA LA ÉPICA."
+}/*EDITMODE-END*/;
+window.__TWEAK_DEFAULTS = TWEAK_DEFAULTS;
+</script>
+
+<style>
+  :root{
+    --bg:#0a0907;
+    --fg:#f2ece0;
+    --muted:#8a847a;
+    --accent:#ff4820;
+    --line: color-mix(in oklab, var(--fg) 14%, transparent);
+    --card: color-mix(in oklab, var(--fg) 4%, var(--bg));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--fg);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{cursor:none}
+  @media (pointer:coarse){ body{cursor:auto} }
+  a{color:inherit;text-decoration:none}
+  img,video{max-width:100%;display:block}
+
+  /* Grain overlay */
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:60;
+    mix-blend-mode:overlay;opacity:var(--grain,.35);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:59;opacity:.06;background:repeating-linear-gradient(180deg, transparent 0 3px, #000 3px 4px)}
+
+  /* Custom cursor */
+  .cursor{position:fixed;top:0;left:0;z-index:100;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:difference}
+  .cursor-dot{width:8px;height:8px;background:var(--fg);border-radius:50%;transition:opacity .2s,transform .2s}
+  .cursor-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border:1px solid color-mix(in oklab, var(--fg) 70%, transparent);border-radius:50%;transition:all .25s cubic-bezier(.2,.8,.2,1)}
+  .cursor.is-hover .cursor-ring{width:88px;height:88px;background:var(--accent);border-color:var(--accent);mix-blend-mode:normal}
+  .cursor.is-hover .cursor-dot{opacity:0}
+  .cursor .cursor-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Archivo';font-weight:900;font-size:11px;letter-spacing:.18em;color:#000;opacity:0;transition:opacity .2s;text-transform:uppercase}
+  .cursor.is-hover .cursor-label{opacity:1}
+
+  /* Nav */
+  nav.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;mix-blend-mode:difference;color:#fff}
+  nav.top .brand{display:flex;gap:10px;align-items:center;font-weight:500}
+  nav.top .brand .dot{width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 3px rgba(255,72,32,.25);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,72,32,0)}}
+  nav.top ul{display:flex;gap:22px;list-style:none}
+  nav.top ul a{position:relative;opacity:.78;transition:opacity .2s}
+  nav.top ul a:hover{opacity:1}
+  nav.top .cta{border:1px solid currentColor;padding:8px 14px;border-radius:999px}
+
+  /* Utility */
+  .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .tc{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:color-mix(in oklab, var(--fg) 55%, transparent)}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+  .chip .rec{width:7px;height:7px;background:var(--accent);border-radius:50%}
+
+  h1,h2,h3{font-family:'Anton',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:.92;text-transform:uppercase}
+  .italic-ser{font-family:'Fraunces',serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.02em}
+
+  section{position:relative}
+
+  /* ---------------- HERO ---------------- */
+  .hero{min-height:100vh;padding:120px 28px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .hero .bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(10,9,7,.25) 0%, rgba(10,9,7,.55) 55%, var(--bg) 100%)}
+  .hero-ph{
+    width:100%;height:100%;
+    background:
+      linear-gradient(135deg, #1a1410 0%, #2a1810 30%, #0f0c08 100%),
+      radial-gradient(circle at 70% 30%, rgba(255,72,32,.35), transparent 50%);
+    position:relative;
+  }
+  .hero-ph::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(90deg, transparent 49.9%, rgba(255,255,255,.04) 50%, transparent 50.1%),
+      linear-gradient(0deg, transparent 49.9%, rgba(255,255,255,.04) 50%, transparent 50.1%);
+    background-size:60px 60px;
+  }
+  .hero-ph::after{
+    content:"▶ REEL.MP4 · DRAG HERE · 1920×1080 · 24FPS";
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.45);
+    padding:14px 20px;border:1px dashed rgba(255,255,255,.25);border-radius:4px;
+    background:rgba(0,0,0,.35);backdrop-filter:blur(6px);
+  }
+
+  .hero-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+  .hero-top .meta{display:flex;gap:20px;flex-wrap:wrap}
+
+  .hero-main{position:relative;z-index:2;max-width:1400px}
+  .hero h1{font-size:clamp(72px, 14vw, 240px);line-height:.82}
+  .hero h1 .line{display:block;overflow:hidden}
+  .hero h1 .line span{display:inline-block;will-change:transform;animation:heroRise 1.1s cubic-bezier(.2,.8,.2,1) both}
+  .hero h1 .line:nth-child(2) span{animation-delay:.12s}
+  @keyframes heroRise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+  .hero h1 .accent{color:var(--accent)}
+
+  .hero-bottom{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;align-items:end;padding-top:32px;border-top:1px solid var(--line)}
+  .hero-bottom .col .mono{display:block;margin-bottom:8px}
+  .hero-bottom .col p{font-size:14px;line-height:1.5;color:color-mix(in oklab,var(--fg) 85%, transparent);max-width:36ch}
+  .hero-bottom .scrollhint{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .hero-bottom .scrollhint .arrow{display:block;margin-top:8px;animation:bob 2s infinite}
+  @keyframes bob{50%{transform:translateY(4px)}}
+
+  /* Ticker */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:#050403}
+  .ticker-inner{display:flex;gap:60px;padding:22px 0;white-space:nowrap;animation:marq 40s linear infinite;font-family:'Anton',sans-serif;font-size:40px;text-transform:uppercase;letter-spacing:.01em}
+  .ticker-inner span{display:inline-flex;align-items:center;gap:60px}
+  .ticker-inner em{color:var(--accent);font-style:normal}
+  .ticker-inner .star{color:var(--accent);font-family:'Archivo';font-weight:900}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  /* ---------------- SERVICIOS ---------------- */
+  .services{padding:120px 28px 60px;position:relative}
+  .sec-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;gap:30px;flex-wrap:wrap}
+  .sec-header h2{font-size:clamp(48px,7vw,112px)}
+  .sec-header .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.2em}
+  .sec-header .sub{max-width:42ch;color:color-mix(in oklab, var(--fg) 78%, transparent);font-size:15px;line-height:1.55}
+
+  .services-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .svc{background:var(--bg);padding:36px 28px;min-height:280px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;cursor:none;transition:background .3s}
+  .svc:hover{background:#0f0d0a}
+  .svc:hover .svc-bignum{color:var(--accent);transform:translate(-4px,-4px)}
+  .svc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .svc-head h3{font-size:38px;line-height:.95;max-width:10ch}
+  .svc-bignum{font-family:'Anton',sans-serif;font-size:64px;color:color-mix(in oklab,var(--fg) 25%,transparent);transition:all .3s}
+  .svc p{color:color-mix(in oklab,var(--fg) 70%,transparent);font-size:13px;line-height:1.55;max-width:38ch}
+  .svc ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .svc ul li{font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .svc-1{grid-column:span 7}
+  .svc-2{grid-column:span 5}
+  .svc-3{grid-column:span 4}
+  .svc-4{grid-column:span 4}
+  .svc-5{grid-column:span 4}
+  @media(max-width:960px){.svc{grid-column:span 12 !important}}
+
+  /* ---------------- PORTFOLIO ---------------- */
+  .portfolio{padding:80px 28px 60px}
+  .port-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .work{position:relative;overflow:hidden;border-radius:2px;cursor:none;background:#12100c;aspect-ratio:16/10}
+  .work .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .work:hover .cover{transform:scale(1.04)}
+  .work .cover .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.2em}
+  .work .meta-overlay{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg, rgba(0,0,0,.15) 0%, transparent 40%, rgba(0,0,0,.75) 100%);z-index:2}
+  .work .tag{align-self:flex-start;padding:5px 10px;background:rgba(10,9,7,.7);backdrop-filter:blur(6px);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(255,255,255,.15);border-radius:999px}
+  .work .tag.accent{background:var(--accent);color:#000;border-color:transparent}
+  .work .bot{display:flex;justify-content:space-between;align-items:flex-end}
+  .work .ttl{font-family:'Anton',sans-serif;font-size:26px;text-transform:uppercase;line-height:.95;max-width:16ch}
+  .work .tc-code{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.12em}
+  .work .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.7);width:64px;height:64px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .3s;z-index:3;pointer-events:none}
+  .work:hover .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  .w-1{grid-column:span 8}
+  .w-2{grid-column:span 4}
+  .w-3{grid-column:span 4}
+  .w-4{grid-column:span 4}
+  .w-5{grid-column:span 4}
+  .w-6{grid-column:span 7}
+  .w-7{grid-column:span 5}
+  @media(max-width:960px){.work{grid-column:span 12 !important}}
+
+  /* Placeholders patterns */
+  .ph{position:absolute;inset:0}
+  .ph-a{background:linear-gradient(135deg,#2e1610 0%, #5a1e0c 40%, #1a0806 100%);}
+  .ph-b{background:linear-gradient(135deg,#0c1a22 0%, #1a3642 40%, #061018 100%);}
+  .ph-c{background:linear-gradient(135deg,#2a1a0a 0%, #4a2810 40%, #120a04 100%);}
+  .ph-d{background:linear-gradient(135deg,#1a1a1a 0%, #3a3a3a 50%, #080808 100%);}
+  .ph-e{background:linear-gradient(135deg,#241808 0%, #4d3012 40%, #12090a 100%);}
+  .ph-f{background:linear-gradient(135deg,#0c0c0c 0%, #2a0e08 50%, #060404 100%);}
+  .ph-g{background:linear-gradient(135deg,#14181a 0%, #2a2e32 40%, #0a0c0e 100%);}
+  .ph::after{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size:36px 36px;
+  }
+  .ph-vignette::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.55) 100%)}
+
+  /* ---------------- ABOUT ---------------- */
+  .about{padding:140px 28px;display:grid;grid-template-columns:5fr 7fr;gap:60px;border-top:1px solid var(--line);position:relative}
+  @media(max-width:900px){.about{grid-template-columns:1fr}}
+  .about-portrait{aspect-ratio:3/4;position:relative;overflow:hidden;border-radius:2px;background:#14110c}
+  .about-portrait .ph::after{background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px);background-size:3px 3px}
+  .about-portrait .frame-meta{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.15em;text-transform:uppercase;z-index:2}
+  .about-portrait .frame-meta .on{color:var(--accent)}
+  .about-portrait .corners{position:absolute;inset:14px;pointer-events:none;z-index:2}
+  .about-portrait .corners::before,.about-portrait .corners::after{content:"";position:absolute;width:20px;height:20px;border:1px solid rgba(255,255,255,.6)}
+  .about-portrait .corners::before{top:0;left:0;border-right:none;border-bottom:none}
+  .about-portrait .corners::after{bottom:0;right:0;border-left:none;border-top:none}
+  .about-portrait .ph-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;z-index:1}
+  .about-body h2{font-size:clamp(48px,6vw,96px);margin-bottom:28px}
+  .about-body h2 em{font-family:'Fraunces',serif;font-style:italic;color:var(--accent);font-weight:400;text-transform:none;letter-spacing:-.02em}
+  .about-body p{font-size:17px;line-height:1.55;margin-bottom:18px;color:color-mix(in oklab,var(--fg) 88%, transparent);max-width:58ch}
+  .about-body p.lead{font-size:22px;line-height:1.4;font-family:'Fraunces',serif;font-style:italic;color:var(--fg);margin-bottom:24px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+  .stats .s{display:flex;flex-direction:column;gap:6px}
+  .stats .s .n{font-family:'Anton',sans-serif;font-size:72px;line-height:1;color:var(--fg)}
+  .stats .s .n em{color:var(--accent);font-style:normal}
+  .stats .s .l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------------- CLIENTS ---------------- */
+  .clients{padding:80px 28px;border-top:1px solid var(--line)}
+  .clients-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:40px}
+  .clients-head h3{font-size:clamp(32px,4vw,56px)}
+  .clients-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .cli{background:var(--bg);padding:32px 18px;display:flex;align-items:center;justify-content:center;font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.04em;color:color-mix(in oklab,var(--fg) 55%, transparent);transition:all .25s;text-transform:uppercase;text-align:center;min-height:100px}
+  .cli:hover{color:var(--fg);background:#0f0d0a}
+  @media(max-width:900px){.clients-grid{grid-template-columns:repeat(3,1fr)}}
+
+  /* ---------------- CONTACT ---------------- */
+  .contact{padding:140px 28px 80px;border-top:1px solid var(--line);position:relative;overflow:hidden}
+  .contact .bg-word{position:absolute;bottom:-40px;left:0;right:0;font-family:'Anton',sans-serif;font-size:clamp(160px,28vw,420px);line-height:.8;color:color-mix(in oklab,var(--fg) 5%, transparent);pointer-events:none;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
+  .contact-inner{position:relative;z-index:2;display:grid;grid-template-columns:6fr 5fr;gap:60px;align-items:start}
+  @media(max-width:900px){.contact-inner{grid-template-columns:1fr}}
+  .contact h2{font-size:clamp(64px,10vw,180px);margin-bottom:20px}
+  .contact h2 em{font-family:'Fraunces',serif;font-style:italic;color:var(--accent);font-weight:400;text-transform:none;letter-spacing:-.03em}
+  .contact .lead{font-size:20px;line-height:1.45;color:color-mix(in oklab,var(--fg) 80%, transparent);max-width:46ch;margin-bottom:40px;font-family:'Fraunces',serif;font-style:italic}
+
+  .cta-stack{display:flex;flex-direction:column;gap:14px}
+  .cta-btn{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border:1px solid var(--line);border-radius:2px;cursor:none;transition:all .25s;background:transparent;color:inherit;text-align:left}
+  .cta-btn:hover{background:var(--fg);color:var(--bg);border-color:var(--fg);transform:translateX(4px)}
+  .cta-btn.primary{background:var(--accent);color:#000;border-color:var(--accent)}
+  .cta-btn.primary:hover{background:#fff;color:#000;border-color:#fff}
+  .cta-btn .left{display:flex;flex-direction:column;gap:4px}
+  .cta-btn .left .t{font-family:'Anton',sans-serif;font-size:28px;letter-spacing:.01em;line-height:1}
+  .cta-btn .left .s{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.7}
+  .cta-btn .arr{font-size:28px;transition:transform .2s}
+  .cta-btn:hover .arr{transform:translateX(6px)}
+
+  .contact-side{padding-top:40px;display:flex;flex-direction:column;gap:28px}
+  .info-block{display:flex;flex-direction:column;gap:8px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .info-block .mono{margin-bottom:4px}
+  .info-block .val{font-family:'Archivo';font-size:16px;font-weight:500}
+  .socials{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .socials a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;cursor:none;transition:all .2s}
+  .socials a:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+  /* Footer */
+  footer{padding:40px 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+  footer .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* timecode chip on all sections */
+  .sec-tc{position:absolute;top:40px;right:28px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--muted);z-index:2}
+
+  /* hide cursor label by mode */
+  body[data-cursor="minimal"] .cursor .cursor-ring{display:none}
+  body[data-cursor="minimal"] .cursor .cursor-dot{width:14px;height:14px}
+</style>
+</head>
+<body data-cursor="play">
+
+<!-- Grain + scanlines + cursor -->
+<div class="grain" style="--grain:.35"></div>
+<div class="scan"></div>
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor-ring"><span class="cursor-label">Play</span></div>
+  <div class="cursor-dot"></div>
+</div>
+
+<!-- NAV -->
+<nav class="top">
+  <a class="brand" href="#top"><span class="dot"></span> MATI<span style="opacity:.5">·</span>REDFILMS</a>
+  <ul>
+    <li><a href="#work">Trabajos</a></li>
+    <li><a href="#services">Servicios</a></li>
+    <li><a href="#about">Sobre</a></li>
+    <li><a href="#contact">Contacto</a></li>
+  </ul>
+  <a class="cta" href="#contact">Cotizar →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="bg"><div class="hero-ph"></div></div>
+
+  <div class="hero-top">
+    <div class="meta">
+      <span class="chip"><span class="rec"></span> Rec · Disponible 2026</span>
+      <span class="chip" id="tc-live">TC 00:00:00:00</span>
+    </div>
+    <div class="mono" style="text-align:right;line-height:1.6">
+      Filmmaker<br/>&amp; Editor<br/>Outdoor · Deportes · Marcas
+    </div>
+  </div>
+
+  <div class="hero-main">
+    <h1>
+      <span class="line"><span id="h1">CAPTURA EL CAOS.</span></span>
+      <span class="line"><span id="h2" class="accent">EDITA LA ÉPICA.</span></span>
+    </h1>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="col">
+      <span class="mono">/ 01 — Qué hago</span>
+      <p>Filmmaker y editor especializado en outdoor. Snowboard, surf, skate, festivales, food &amp; brand content. Desde la idea hasta el master final.</p>
+    </div>
+    <div class="col">
+      <span class="mono">/ 02 — Dónde</span>
+      <p>Montaña, ruta, playa, cocina o escenario. Si sucede afuera, lo filmo. Basado en Argentina, viajando donde haga falta.</p>
+    </div>
+    <div class="col scrollhint">
+      Scroll<br/><span class="arrow">↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>
+      DEPORTES EXTREMOS <em class="star">✱</em> FESTIVALES <em class="star">✱</em> MARCAS DE ROPA <em class="star">✱</em> GASTRONOMÍA <em class="star">✱</em> EVENTOS DEPORTIVOS <em class="star">✱</em> BRAND CONTENT <em class="star">✱</em> TRAVEL <em class="star">✱</em>
+    </span>
+    <span>
+      DEPORTES EXTREMOS <em class="star">✱</em> FESTIVALES <em class="star">✱</em> MARCAS DE ROPA <em class="star">✱</em> GASTRONOMÍA <em class="star">✱</em> EVENTOS DEPORTIVOS <em class="star">✱</em> BRAND CONTENT <em class="star">✱</em> TRAVEL <em class="star">✱</em>
+    </span>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<section class="portfolio reveal" id="work">
+  <div class="sec-tc">TC · 00:04:12:08</div>
+  <div class="sec-header">
+    <div>
+      <span class="num">/ SELECTED WORK · 2023—2026</span>
+      <h2 style="margin-top:14px">Trabajos <span class="italic-ser" style="color:var(--accent)">recientes</span></h2>
+    </div>
+    <p class="sub">Una selección de proyectos filmados y editados. Pasa el mouse para previsualizar, hacé clic para ver el corte completo.</p>
+  </div>
+
+  <div class="port-grid">
+    <a href="#" class="work w-1">
+      <div class="cover"><div class="ph ph-a ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div style="display:flex;gap:8px"><span class="tag accent">FEATURED</span><span class="tag">Snowboard</span></div>
+        <div class="bot">
+          <div>
+            <div class="tc-code">RUN_047 · LAS LEÑAS</div>
+            <div class="ttl">Powder days<br/>&amp; first lines</div>
+          </div>
+          <div class="tc-code">03:24 · 4K</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-2">
+      <div class="cover"><div class="ph ph-b ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div><span class="tag">Festival</span></div>
+        <div class="bot">
+          <div><div class="tc-code">LIVE_012</div><div class="ttl">Cosquín Rock</div></div>
+          <div class="tc-code">02:18</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-3">
+      <div class="cover"><div class="ph ph-c ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div><span class="tag">Brand</span></div>
+        <div class="bot">
+          <div><div class="tc-code">APPAREL_S26</div><div class="ttl">Outdoor wear<br/>campaign</div></div>
+          <div class="tc-code">01:04</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-4">
+      <div class="cover"><div class="ph ph-g ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div><span class="tag">MTB</span></div>
+        <div class="bot">
+          <div><div class="tc-code">TRAIL_031</div><div class="ttl">Downhill Bariloche</div></div>
+          <div class="tc-code">04:42</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-5">
+      <div class="cover"><div class="ph ph-e ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div><span class="tag">Food</span></div>
+        <div class="bot">
+          <div><div class="tc-code">KITCHEN_08</div><div class="ttl">Fuego &amp; Brasa</div></div>
+          <div class="tc-code">02:52</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-6">
+      <div class="cover"><div class="ph ph-d ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div style="display:flex;gap:8px"><span class="tag">Evento</span><span class="tag">Running</span></div>
+        <div class="bot">
+          <div><div class="tc-code">RACE_104 · PATAGONIA TRAIL</div><div class="ttl">42k en la niebla</div></div>
+          <div class="tc-code">05:20 · 4K</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a href="#" class="work w-7">
+      <div class="cover"><div class="ph ph-f ph-vignette"></div></div>
+      <div class="meta-overlay">
+        <div><span class="tag">Surf</span></div>
+        <div class="bot">
+          <div><div class="tc-code">SWELL_19</div><div class="ttl">Mar del Plata<br/>at dawn</div></div>
+          <div class="tc-code">03:08</div>
+        </div>
+      </div>
+      <div class="play">▶</div>
+    </a>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="services reveal" id="services">
+  <div class="sec-tc">TC · 00:11:48:21</div>
+  <div class="sec-header">
+    <div>
+      <span class="num">/ SERVICES · 2026</span>
+      <h2 style="margin-top:14px">Lo que <span class="italic-ser" style="color:var(--accent)">hago</span></h2>
+    </div>
+    <p class="sub">De la preproducción al entregable. Equipo propio, pipeline profesional, tiempos reales.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="svc svc-1">
+      <div class="svc-head">
+        <h3>Deportes extremos &amp; outdoor</h3>
+        <div class="svc-bignum">01</div>
+      </div>
+      <div>
+        <p>Filmaciones en montaña, nieve, olas y rutas. Gimbals, drones y cámaras de acción sincronizadas. Entrego reels listos para marcas, atletas y sponsors.</p>
+        <ul>
+          <li>Snowboard</li><li>Surf</li><li>Skate</li><li>MTB</li><li>Running</li><li>Escalada</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="svc svc-2">
+      <div class="svc-head">
+        <h3>Eventos &amp; festivales</h3>
+        <div class="svc-bignum">02</div>
+      </div>
+      <div>
+        <p>Cobertura multicámara, aftermovies y contenido diario para RRSS. Ritmo alto, corte rápido.</p>
+        <ul><li>Aftermovie</li><li>Daily recap</li><li>Multi-cam</li></ul>
+      </div>
+    </div>
+
+    <div class="svc svc-3">
+      <div class="svc-head">
+        <h3>Marcas de ropa</h3>
+        <div class="svc-bignum">03</div>
+      </div>
+      <div>
+        <p>Campañas de temporada y lookbooks en movimiento. Dirección, filmación y edición.</p>
+        <ul><li>Lookbook</li><li>Campaign</li><li>Teaser</li></ul>
+      </div>
+    </div>
+
+    <div class="svc svc-4">
+      <div class="svc-head">
+        <h3>Gastronomía &amp; lifestyle</h3>
+        <div class="svc-bignum">04</div>
+      </div>
+      <div>
+        <p>Comida con textura: macros, ritmo, sonido. Para restaurantes, cocineros y productores.</p>
+        <ul><li>Reel social</li><li>Proceso</li><li>Branded</li></ul>
+      </div>
+    </div>
+
+    <div class="svc svc-5">
+      <div class="svc-head">
+        <h3>Edición &amp; post</h3>
+        <div class="svc-bignum">05</div>
+      </div>
+      <div>
+        <p>¿Ya tenés el material? Hago el corte. Color, sonido, motion, master en todos los formatos.</p>
+        <ul><li>Color</li><li>Sound</li><li>Motion</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about reveal" id="about">
+  <div class="sec-tc">TC · 00:18:02:14</div>
+  <div class="about-portrait">
+    <div class="frame-meta">
+      <span><span class="on">● REC</span> · 4K · 24P</span>
+      <span>ISO 800 · f/2.8</span>
+    </div>
+    <div class="corners"></div>
+    <div class="ph ph-a"></div>
+    <div class="ph-center">[ retrato · foto de Mati ]</div>
+    <div class="frame-meta" style="top:auto;bottom:14px">
+      <span>TC 00:00:42:15</span>
+      <span>CAM A · MATI</span>
+    </div>
+  </div>
+  <div class="about-body">
+    <span class="mono">/ Quién soy</span>
+    <h2 style="margin-top:14px">Hola, soy <em>Mati.</em></h2>
+    <p class="lead">Filmo afuera. Donde el viento tira, la nieve cae, la ola rompe o la marca necesita quedar impresa en diez segundos.</p>
+    <p>Soy filmmaker y editor. Hace años que me gano la vida con una cámara en la mano, siguiendo riders, corredores, cocineros, bandas y atletas. Me gustan los proyectos que transpiran: trabajo codo a codo con quien me contrata, desde la idea hasta el corte final.</p>
+    <p>Trabajo solo o con equipo armado según el proyecto. Llevo mi propio gear (cámara, ópticas, gimbal, drone) y pipeline de edición en casa. Entregas en formato 4K, reels verticales, o lo que tu marca necesite.</p>
+    <div class="stats">
+      <div class="s"><div class="n">+120</div><div class="l">Proyectos entregados</div></div>
+      <div class="s"><div class="n"><em>7</em></div><div class="l">Años filmando outdoor</div></div>
+      <div class="s"><div class="n">4K</div><div class="l">Master estándar</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section class="clients reveal">
+  <div class="clients-head">
+    <h3>Trabajé con</h3>
+    <span class="mono">/ Selected clients</span>
+  </div>
+  <div class="clients-grid">
+    <div class="cli">Las Leñas</div>
+    <div class="cli">Cosquín Rock</div>
+    <div class="cli">Patagonia Trail</div>
+    <div class="cli">Fuego&amp;Brasa</div>
+    <div class="cli">Andes Wear</div>
+    <div class="cli">Surfcamp Mar</div>
+    <div class="cli">RedBull LATAM</div>
+    <div class="cli">Quebrada Co.</div>
+    <div class="cli">Montaña Viva</div>
+    <div class="cli">Bariloche MTB</div>
+    <div class="cli">Cordillera Fest</div>
+    <div class="cli">+ Tu marca</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact reveal" id="contact">
+  <div class="bg-word">CUT.</div>
+  <div class="contact-inner">
+    <div>
+      <span class="mono">/ Contact — Cotizaciones abiertas</span>
+      <h2 style="margin-top:18px">¿Lo <em>filmamos?</em></h2>
+      <p class="lead">Contame el proyecto: fechas, lugar, qué necesitás. Te respondo en menos de 24hs con una propuesta clara.</p>
+
+      <div class="cta-stack">
+        <a href="https://wa.me/5491100000000?text=Hola%20Mati!%20Quiero%20cotizar%20un%20proyecto" target="_blank" class="cta-btn primary">
+          <div class="left">
+            <div class="t">WhatsApp</div>
+            <div class="s">Respuesta rápida · Lun–Sáb</div>
+          </div>
+          <div class="arr">→</div>
+        </a>
+        <a href="mailto:hola@matiredfilms.com?subject=Cotización%20Mati%20Redfilms" class="cta-btn">
+          <div class="left">
+            <div class="t">hola@matiredfilms.com</div>
+            <div class="s">Para briefs largos &amp; brand deals</div>
+          </div>
+          <div class="arr">→</div>
+        </a>
+        <a href="https://instagram.com/matiredfilms" target="_blank" class="cta-btn">
+          <div class="left">
+            <div class="t">@matiredfilms</div>
+            <div class="s">Ver el feed · DM abiertos</div>
+          </div>
+          <div class="arr">→</div>
+        </a>
+      </div>
+    </div>
+
+    <aside class="contact-side">
+      <div class="info-block">
+        <span class="mono">/ Ubicación</span>
+        <span class="val">Argentina · viajo a donde esté el proyecto</span>
+      </div>
+      <div class="info-block">
+        <span class="mono">/ Disponibilidad</span>
+        <span class="val">Q2 &amp; Q3 2026 · tomando bookings</span>
+      </div>
+      <div class="info-block">
+        <span class="mono">/ Entregables</span>
+        <span class="val">4K master · Reels 9:16 · 16:9 · Cortes sociales</span>
+      </div>
+      <div class="info-block" style="border-bottom:none">
+        <span class="mono">/ Social</span>
+        <div class="socials">
+          <a href="https://instagram.com/matiredfilms" target="_blank">Instagram ↗</a>
+          <a href="#" target="_blank">YouTube ↗</a>
+          <a href="#" target="_blank">Vimeo ↗</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<footer>
+  <div><span class="dot"></span>© 2026 MATI REDFILMS · ALL FRAMES RESERVED</div>
+  <div>FILMED ON LOCATION · EDITED WITH LOVE</div>
+  <div>v1.0 · <span id="tc-foot">TC 00:00:00:00</span></div>
+</footer>
+
+<!-- React for Tweaks panel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="tweaks-app.jsx"></script>
+
+<script>
+// ---------- Custom cursor ----------
+(function(){
+  const c = document.getElementById('cursor');
+  const label = c.querySelector('.cursor-label');
+  let tx=0,ty=0,cx=0,cy=0;
+  window.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
+  function tick(){
+    cx+=(tx-cx)*.22; cy+=(ty-cy)*.22;
+    c.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+    requestAnimationFrame(tick);
+  }
+  tick();
+  const hoverSel='a,button,.work,.svc,.cli,.cta-btn,.socials a';
+  document.querySelectorAll(hoverSel).forEach(el=>{
+    el.addEventListener('mouseenter',()=>{
+      c.classList.add('is-hover');
+      if(el.classList.contains('work')) label.textContent='Play';
+      else if(el.classList.contains('cta-btn')||el.matches('.cta')||el.closest('#contact')) label.textContent='Go';
+      else if(el.classList.contains('svc')) label.textContent='Info';
+      else label.textContent='Open';
+    });
+    el.addEventListener('mouseleave',()=>c.classList.remove('is-hover'));
+  });
+})();
+
+// ---------- Live timecode ----------
+(function(){
+  const start = Date.now();
+  const el1 = document.getElementById('tc-live');
+  const el2 = document.getElementById('tc-foot');
+  function pad(n,l=2){return String(n).padStart(l,'0')}
+  function fmt(ms){
+    const f = Math.floor((ms/1000*24)%24);
+    const s = Math.floor(ms/1000)%60;
+    const m = Math.floor(ms/60000)%60;
+    const h = Math.floor(ms/3600000);
+    return `TC ${pad(h)}:${pad(m)}:${pad(s)}:${pad(f)}`;
+  }
+  function tick(){
+    const t = Date.now()-start;
+    if(el1) el1.textContent = fmt(t);
+    if(el2) el2.textContent = fmt(t);
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// ---------- Reveal on scroll ----------
+(function(){
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+</script>
+
+<script>
+// Auto-print when ready
+(async function(){
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e){}
+  setTimeout(()=> window.print(), 800);
+})();
+</script>
+
+</body>
+</html>
